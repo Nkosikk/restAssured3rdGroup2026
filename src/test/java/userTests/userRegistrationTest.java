@@ -1,33 +1,67 @@
 package userTests;
 
+import com.github.javafaker.Faker;
 import io.restassured.response.Response;
-import org.junit.Assert;
-import org.junit.Test;
+import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+import requestBuilder.AdminRequestBuilder;
 import requestBuilder.UserRequestBuilder;
+
+import static org.hamcrest.CoreMatchers.equalTo;
 
 public class userRegistrationTest {
 
-    static String firstName  = "John";
-    static String lastName  = "Doe";
-    static String userEmail = "johndoe" + System.currentTimeMillis() + "@example.com";
-    static String password = "Password123!";
-    static String groupId = "0d4364c2-3476-44dc-abfb-cc901b254ef2";
+    static String firstName;
+    static String lastName;
+    static String userEmail;
+    static String password;
+    static String groupId;
 
-//    public static void setupData(){
-//        firstName = "John";
-//        lastName = "Doe";
-//        userEmail = "johndoe" + System.currentTimeMillis() + "@example.com"; //unique email for each test run
-//        password = "Password123!";
-//        groupId = "0d4364c2-3476-44dc-abfb-cc901b254ef2";
-//    }
+    static Faker faker = new Faker();
 
-    @Test
+    @BeforeClass
+    public static void setupData(){
+        firstName = faker.name().firstName();
+        lastName = faker.name().lastName();
+        userEmail = "Group3" + faker.internet().emailAddress(); //unique email for each test run
+        password = "7654321!";
+        groupId = "0d4364c2-3476-44dc-abfb-cc901b254ef2";
+    }
+
+    @Test (priority = 1)
     public void userRegistrationTest(){
         Response response = UserRequestBuilder.userRegistration(firstName, lastName, userEmail, password, groupId);
         response.then().log().all();
 
-        //Assert.assertEquals(response.);
+        Assert.assertEquals(response.getStatusCode(), 201);
 
+    }
+
+    @Test (priority = 2)
+    public void testAdminLogin() {
+        Response response = AdminRequestBuilder.adminLogin();
+        response.then().log().all();
+        Assert.assertEquals(response.getStatusCode(), 200);
+    }
+
+    @Test (priority = 3)
+    public void testUserApproval(){
+        AdminRequestBuilder.approveUser()
+                .then()
+                .log().all()
+                .assertThat()
+                .body("success", equalTo(true));
+
+    }
+
+    @Test (priority = 4)
+    public void testUserLoginAfterApproval() {
+        UserRequestBuilder.userLogin(userEmail, password)
+                .then()
+                .log().all()
+                .assertThat()
+                .body("message", equalTo("Login successful"));
 
     }
 

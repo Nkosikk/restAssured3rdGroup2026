@@ -1,7 +1,6 @@
 package payloadBuilder;
 
 import org.json.simple.JSONObject;
-import org.testng.annotations.Test;
 
 public class UserPayload {
 
