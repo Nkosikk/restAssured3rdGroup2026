@@ -1,5 +1,6 @@
 package requestBuilder;
 
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
 import static commons.Paths.BASE_URL;
@@ -19,7 +20,8 @@ public class AdminRequestBuilder {
     }
 
     public static Response approveUser() {
-        String apiPath = "/APIDEV/admin/users/{userId}/approve";
+       /* String apiPath = "/APIDEV/admin/users/{userId}/approve";
+
         return given()
                 .baseUri(BASE_URL)
                 .basePath(apiPath)
@@ -31,7 +33,18 @@ public class AdminRequestBuilder {
                 .put()
             .then()
                 .extract().response();
-
+*/
+        String apiPath = "/APIDEV/admin/users/" + UserRequestBuilder.registeredUserId + "/approve";
+        return given()
+                .baseUri(BASE_URL)
+                .basePath(apiPath)
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + adminToken)
+                .log().all()
+            .when()
+                .put()
+            .then()
+                .extract().response();
     }
 
 }

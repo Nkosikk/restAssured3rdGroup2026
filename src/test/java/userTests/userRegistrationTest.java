@@ -7,6 +7,9 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 import requestBuilder.AdminRequestBuilder;
 import requestBuilder.UserRequestBuilder;
+import utils.DatabaseConnection;
+
+import java.sql.SQLException;
 
 import static org.hamcrest.CoreMatchers.equalTo;
 
@@ -21,12 +24,14 @@ public class userRegistrationTest {
     static Faker faker = new Faker();
 
     @BeforeClass
-    public static void setupData(){
+    public static void setupData() throws SQLException {
         firstName = faker.name().firstName();
         lastName = faker.name().lastName();
         userEmail = "Group3" + faker.internet().emailAddress(); //unique email for each test run
         password = "7654321!";
         groupId = "0d4364c2-3476-44dc-abfb-cc901b254ef2";
+
+        DatabaseConnection.dbConnection("Group3jacquelyne.stroman@hotmail.com");
     }
 
     @Test (priority = 1)
@@ -57,7 +62,15 @@ public class userRegistrationTest {
 
     @Test (priority = 4)
     public void testUserLoginAfterApproval() {
-        UserRequestBuilder.userLogin(userEmail, password)
+    //User logins not saved on Database.
+       /* UserRequestBuilder.userLogin(userEmail, password)
+                .then()
+                .log().all()
+                .assertThat()
+                .body("message", equalTo("Login successful"));*/
+
+        //User logins saved on Database.
+        UserRequestBuilder.userLogin(DatabaseConnection.getEmailAddress, DatabaseConnection.getPassword)
                 .then()
                 .log().all()
                 .assertThat()
