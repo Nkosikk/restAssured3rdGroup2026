@@ -1,6 +1,8 @@
 package userTests;
 
 import com.github.javafaker.Faker;
+import commons.Paths;
+import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -9,6 +11,7 @@ import requestBuilder.AdminRequestBuilder;
 import requestBuilder.UserRequestBuilder;
 import utils.DatabaseConnection;
 
+import java.io.IOException;
 import java.sql.SQLException;
 
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -78,4 +81,23 @@ public class userRegistrationTest {
 
     }
 
+    @Test
+    public void userRegistrationSchemaValidationTest() {
+        String userEmailSchemaValidation = "SchemaValidation" + faker.internet().emailAddress();
+        System.out.println("User email for schema validation test: " + userEmailSchemaValidation);
+
+        Response response = UserRequestBuilder.userRegistration(firstName, lastName, userEmailSchemaValidation, password, groupId);
+
+        try{
+            String savedSchema = java.nio.file.Files.readString(
+                    java.nio.file.Paths.get(Paths.JSON_SCHEMA_PATH, "register_user_schema.json")
+            );
+            System.out.println("Loaded JSON schema:\n" + savedSchema);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        String schemaPath = Paths.JSON_SCHEMA_PATH + "register_user_schema.json";
+        response.then().assertThat().body(JsonSchemaValidator.matchesJsonSchema(new java.io.File(schemaPath)));
+    }
 }
