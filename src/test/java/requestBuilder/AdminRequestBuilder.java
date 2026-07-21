@@ -2,48 +2,48 @@ package requestBuilder;
 
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import utils.ApiResponseHelper;
 
 import static commons.Paths.BASE_URL;
 import static io.restassured.RestAssured.given;
 
 public class AdminRequestBuilder {
 
-    static public String adminUsername = "admin@gmail.com";
-    static public String adminPassword = "@12345678";
-    static public String adminToken;
+    public static String adminUsername = "admin@gmail.com";
+    public static String adminPassword = "@12345678";
+    public static String adminToken;
 
 
     public static Response adminLogin() {
         Response response = UserRequestBuilder.userLogin(adminUsername, adminPassword);
-        adminToken = response.jsonPath().getString("data.token");
+        if (response.getStatusCode() == 200) {
+            ApiResponseHelper.requireJsonResponse(response, "adminLogin");
+            adminToken = ApiResponseHelper.readJsonString(response, "data.token");
+        }
         return response;
     }
 
     public static Response approveUser() {
-       /* String apiPath = "/APIDEV/admin/users/{userId}/approve";
+        return approveUser(UserRequestBuilder.getRegisteredUserId());
+    }
 
-        return given()
-                .baseUri(BASE_URL)
-                .basePath(apiPath)
-                .pathParams("userId", UserRequestBuilder.registeredUserId)
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + adminToken)
-                .log().all()
-            .when()
-                .put()
-            .then()
-                .extract().response();
-*/
-        String apiPath = "/APIDEV/admin/users/" + UserRequestBuilder.registeredUserId + "/approve";
+    public static Response approveUser(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalStateException(
+                    "Cannot approve user: registered user id is missing. Ensure registration returned 201 with data.id.");
+        }
+
+        String apiPath = "/APIDEV/admin/users/" + userId + "/approve";
         return given()
                 .baseUri(BASE_URL)
                 .basePath(apiPath)
                 .contentType(ContentType.JSON)
+                .body("{}")
                 .header("Authorization", "Bearer " + adminToken)
                 .log().all()
-            .when()
+                .when()
                 .put()
-            .then()
+                .then()
                 .extract().response();
     }
 
